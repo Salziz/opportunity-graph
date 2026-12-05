@@ -149,3 +149,8 @@ dialog::backdrop { background: rgba(20,30,60,.35); }
   .topbar { padding: 10px 14px; }
   .engine { display: none; }
 }
+
+/* keep wide content (graph, tables, long names) from stretching the page on phones */
+.results > *, .detail-grid > *, .graph-col { min-width: 0; }
+#result { overflow-x: auto; }
+@media (max-width: 640px) { .engine { display: none; } }
