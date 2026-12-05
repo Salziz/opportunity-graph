@@ -1,0 +1,274 @@
+# Real programmes, checked on 2026-12-05. Rules change every cycle:
+# always confirm on the official page (url) before relying on a date.
+#
+# Fields
+#   open_to          name of a country list in taxonomy.yaml
+#   fields           accepted fields of the applicant's degree (walks PART_OF upwards)
+#   min_degree       {level, class}  class is optional
+#   min_work_hours   paid/unpaid work after the first degree
+#   languages        [{language, level}]  CEFR level, all required
+#   language_any_of  {level, languages}   at least one of these at that level
+#   docs             [{type, count?, note?}]
+#   prompts          essays asked for, tagged with themes (this drives essay reuse)
+#   references       number of reference letters
+#   milestones       dated steps; the last one is the final deadline
+#   exclusive_with   programmes you cannot hold at the same time
+
+- id: chevening
+  name: Chevening Scholarship 2027/28
+  kind: Scholarship
+  funder: UK Foreign, Commonwealth & Development Office
+  study_in: GB
+  level: Master
+  open_to: Chevening-eligible countries
+  fields: [Any field]
+  min_degree: {level: Bachelor}
+  min_work_hours: 2800
+  references: 2
+  conditions:
+    - Return to your home country for at least two years after the award.
+    - Apply to three eligible UK master's courses.
+  languages: [{language: English, level: B2}]
+  docs:
+    - {type: Reference letter, count: 2}
+    - {type: Degree certificate}
+    - {type: Passport or national ID}
+    - {type: English language certificate, note: needed for the unconditional university offer}
+  prompts:
+    - {title: Leadership and influence, words: 500, themes: [Leadership]}
+    - {title: Networking, words: 500, themes: [Networking]}
+    - {title: Studying in the UK, words: 500, themes: [Why this country, Course choice]}
+    - {title: Career plan, words: 500, themes: [Career plan, Development impact]}
+  opens: 2026-08-01
+  milestones:
+    - {date: 2026-10-06, label: "Applications close (11:00 UTC, check your country page)"}
+  next_cycle: Applications usually reopen in August 2027.
+  exclusive_with: [commonwealth_shared]
+  url: https://www.chevening.org/scholarships/application-timeline/
+  summary: >-
+    Fully funded one-year UK master's for future leaders, with a strong
+    emphasis on leadership, networking and returning home to create impact.
+  benefits: Tuition, monthly stipend, return flights, arrival and departure allowances.
+
+- id: commonwealth_shared
+  name: Commonwealth Shared Scholarship 2027/28
+  kind: Scholarship
+  funder: Commonwealth Scholarship Commission (FCDO) and UK universities
+  study_in: GB
+  level: Master
+  open_to: Commonwealth Shared Scholarship countries
+  fields: [Development-related fields]
+  min_degree: {level: Bachelor, class: Second Class Upper (2:1)}
+  references: 2
+  conditions:
+    - You must be unable to afford UK study without the scholarship.
+    - You must not have studied or worked a year or more in a high-income country.
+  languages: [{language: English, level: B2}]
+  docs:
+    - {type: Passport or national ID}
+    - {type: Transcript, note: "all pages, certified translation if not in English"}
+    - {type: Reference letter, count: 2}
+    - {type: University admission or application, note: apply to an approved course first}
+  prompts:
+    - {title: Development impact statement, words: 500, themes: [Development impact]}
+    - {title: Plans after the scholarship, words: 500, themes: [Career plan]}
+    - {title: Why this course, words: 300, themes: [Course choice]}
+  milestones:
+    - {date: 2026-12-08, label: "CSC application closes (16:00 GMT, 17:00 Lagos)"}
+  exclusive_with: [chevening]
+  url: https://cscuk.fcdo.gov.uk/scholarships/commonwealth-shared-scholarships/
+  summary: >-
+    Fully funded one-year UK master's on development-related courses at
+    participating universities, for talented candidates who could not
+    otherwise afford to study in the UK.
+  benefits: Tuition, stipend, return flight, thesis and arrival allowances.
+
+- id: si_global_professionals
+  name: SI Scholarship for Global Professionals 2027/28
+  kind: Scholarship
+  funder: Swedish Institute
+  study_in: SE
+  level: Master
+  open_to: SI Global Professionals countries (34)
+  fields: [Any field]
+  min_degree: {level: Bachelor}
+  min_work_hours: 3000
+  needs_leadership: true
+  references: 2
+  languages: [{language: English, level: B2}]
+  docs:
+    - {type: CV, note: SI template}
+    - {type: Motivation letter}
+    - {type: Reference letter, count: 2}
+    - {type: Proof of work experience}
+    - {type: University admission or application, note: apply on universityadmissions.se first}
+    - {type: Passport or national ID}
+  prompts:
+    - {title: Professional and academic motivation, words: 600, themes: [Technical motivation, Course choice]}
+    - {title: Leadership experience, words: 400, themes: [Leadership]}
+    - {title: Impact back home, words: 400, themes: [Development impact, Career plan]}
+  opens: 2026-10-16
+  milestones:
+    - {date: 2027-01-15, label: University application deadline (universityadmissions.se)}
+    - {date: 2027-02-08, label: SI scholarship application opens}
+    - {date: 2027-02-24, label: SI scholarship application closes (14:59 CET)}
+  url: https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/
+  summary: >-
+    Fully funded master's in Sweden for professionals with work and leadership
+    experience who want to drive sustainable development at home.
+  benefits: Tuition, SEK 12,000 a month, SEK 15,000 travel grant, SI network membership.
+
+- id: eu4m
+  name: Erasmus Mundus EU4M Mechatronic Engineering 2027-29
+  kind: Scholarship
+  funder: European Union (EACEA)
+  study_in: ES
+  level: Master
+  open_to: Any country
+  fields: [Mechatronics, Mechanical Engineering, Electrical Engineering]
+  min_degree: {level: Bachelor}
+  references: 2
+  conditions:
+    - Not for previous Erasmus Mundus master's scholarship holders.
+    - Two-country route (Spain, Germany, France or Sweden) taught in two languages.
+  languages: [{language: English, level: B2}]
+  language_any_of: {level: A2, languages: [French, German, Spanish]}
+  docs:
+    - {type: Europass CV}
+    - {type: Motivation letter, note: strict 250-word limit}
+    - {type: Transcript}
+    - {type: Degree certificate}
+    - {type: Passport or national ID}
+    - {type: English language certificate}
+    - {type: Second language certificate}
+    - {type: Reference letter, count: 2}
+  prompts:
+    - {title: Motivation letter (250 words), words: 250, themes: [Technical motivation, Course choice]}
+  milestones:
+    - {date: 2027-01-15, label: Erasmus Mundus scholarship deadline}
+  url: https://www.afterschoolafrica.com/123057/eu4m-erasmus-mundus-joint-master-in-mechatronic-engineering/
+  summary: >-
+    Two-year joint master's in mechatronic engineering across Oviedo,
+    Karlsruhe, Besancon and Skovde, covering robotics, sensors and control.
+  benefits: Full tuition, insurance and EUR 1,400 a month for up to 24 months.
+
+- id: stipendium_hungaricum
+  name: Stipendium Hungaricum 2027/28
+  kind: Scholarship
+  funder: Government of Hungary (Tempus Public Foundation)
+  study_in: HU
+  level: Master
+  open_to: Stipendium Hungaricum sending partners
+  fields: [Any field]
+  min_degree: {level: Bachelor}
+  nomination_by: Federal Scholarship Board of Nigeria
+  references: 1
+  languages: [{language: English, level: B2}]
+  docs:
+    - {type: Motivation letter}
+    - {type: Reference letter, count: 1, note: check the Call for Applications and your university}
+    - {type: Transcript}
+    - {type: Degree certificate}
+    - {type: Passport or national ID, note: national ID plus declaration is accepted at submission}
+    - {type: Medical certificate, note: official template}
+    - {type: English language certificate}
+  prompts:
+    - {title: Motivation letter, words: 600, themes: [Technical motivation, Course choice, Why this country]}
+  milestones:
+    - {date: 2027-01-15, label: "Expected application deadline (last cycle closed 15 Jan; confirm in the Call)"}
+  url: https://stipendiumhungaricum.hu/apply/
+  summary: >-
+    Hungarian government scholarship for bachelor's, master's and PhD study,
+    awarded through each country's nominating body.
+  benefits: Tuition, monthly stipend, accommodation contribution, medical insurance.
+
+- id: daad_epos
+  name: DAAD EPOS Development-Related Postgraduate Courses 2027/28
+  kind: Scholarship
+  funder: DAAD (German Academic Exchange Service)
+  study_in: DE
+  level: Master
+  open_to: DAC developing countries (EPOS)
+  fields: [Development-related fields]
+  min_degree: {level: Bachelor}
+  min_work_hours: 3360
+  max_years_since_degree: 6
+  references: 1
+  languages: [{language: English, level: B2}]
+  docs:
+    - {type: Europass CV}
+    - {type: Motivation letter, note: one letter for up to three courses}
+    - {type: Employer reference letter, note: "letterhead, signed and dated"}
+    - {type: Proof of work experience, note: at least two years after the degree}
+    - {type: English language certificate}
+    - {type: Degree certificate}
+    - {type: Transcript}
+  prompts:
+    - {title: Motivation letter, words: 1000, themes: [Technical motivation, Development impact, Career plan, Course choice]}
+  milestones:
+    - {date: 2026-10-15, label: Most course deadlines (each course sets its own)}
+  next_cycle: Course deadlines usually fall between August and October each year.
+  url: https://static.daad.de/media/daad_de/pdfs_nicht_barrierefrei/in-deutschland-studieren-forschen-lehren/epos_faq_en.pdf
+  summary: >-
+    DAAD scholarships for professionals from developing countries on selected
+    German master's courses with a development focus, such as renewable energy.
+  benefits: Monthly stipend, insurance, travel allowance; most courses are tuition-free.
+
+- id: unesco_sciences_internship
+  name: UNESCO Internship - Natural Sciences Sector
+  kind: Internship
+  funder: UNESCO
+  study_in: FR
+  level: Internship
+  open_to: Any country
+  fields: [STEM]
+  min_degree: {level: Bachelor}
+  references: 0
+  language_any_of: {level: B2, languages: [English, French]}
+  docs:
+    - {type: CV}
+    - {type: Motivation letter}
+    - {type: Degree certificate}
+    - {type: Transcript}
+    - {type: Proof of health insurance, note: needed before the internship starts}
+  prompts:
+    - {title: Why this sector and what you bring, words: 500, themes: [Technical motivation, Development impact]}
+  milestones:
+    - {date: 2026-12-31, label: Application deadline}
+  url: https://careers.unesco.org/
+  summary: >-
+    Internship with UNESCO's Natural Sciences sector at headquarters or a field
+    office, supporting science policy, water, ecology and engineering work.
+  benefits: See the vacancy notice for the current stipend and conditions.
+
+- id: ptdf_overseas
+  name: PTDF Overseas Postgraduate Scholarship (MSc) 2027
+  kind: Scholarship
+  funder: Petroleum Technology Development Fund (Nigeria)
+  study_in: GB
+  level: Master
+  open_to: Nigeria only
+  fields: [Oil and Gas related, Engineering]
+  min_degree: {level: Bachelor, class: Second Class Lower (2:2)}
+  references: 0
+  conditions:
+    - Study in the UK, Germany, France or Malaysia on a sponsored course.
+  languages: [{language: English, level: B2}]
+  docs:
+    - {type: Degree certificate}
+    - {type: NYSC certificate, note: or exemption letter}
+    - {type: WAEC/NECO result}
+    - {type: University admission or application}
+    - {type: Certificate of indigeneship}
+    - {type: Personal statement, note: "at least 1,000 words"}
+    - {type: Passport or national ID, note: NIN required}
+  prompts:
+    - {title: "Personal statement (1,000+ words)", words: 1000, themes: [Personal background, Technical motivation, Career plan]}
+  opens: 2027-04-26  # expected; last cycle opened 27 Apr 2026
+  milestones:
+    - {date: 2027-06-04, label: Expected close (last cycle closed 5 Jun 2026)}
+  url: https://scholarship.ptdf.gov.ng/guidelines
+  summary: >-
+    Nigerian government scholarship for MSc study abroad in oil and gas,
+    energy, renewable energy, engineering and management courses.
+  benefits: Tuition, living allowance and flights for the sponsored course.

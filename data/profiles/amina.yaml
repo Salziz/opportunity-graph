@@ -1,0 +1,42 @@
+# A fictional demo applicant. Copy this file to make your own profile:
+#   cp data/profiles/amina.yaml data/profiles/me.yaml
+# (data/profiles/me.yaml is git-ignored so your details stay private.)
+
+id: amina
+name: Amina Bello (demo)
+citizen_of: NG
+
+degrees:
+  - level: Bachelor
+    title: BEng Mechatronics Engineering
+    field: Mechatronics
+    class: Second Class Upper (2:1)
+    year: 2025
+
+languages:
+  - {language: English, level: C1}
+  - {language: French, level: A1}
+
+experience:
+  - {role: NYSC corps member, embedded systems unit, hours: 1600, after_degree: true}
+  - {role: Solar installation intern, hours: 600, after_degree: true}
+  - {role: Final year project team lead (team of five), hours: 0, leadership: true, after_degree: false}
+
+# status: ready | draft
+documents:
+  - {type: CV, status: ready}
+  - {type: Degree certificate, status: ready}
+  - {type: Transcript, status: ready}
+  - {type: Passport or national ID, status: ready}
+  - {type: NYSC certificate, status: ready}
+  - {type: WAEC/NECO result, status: ready}
+  - {type: Motivation letter, status: draft}
+
+# Essays already written, tagged with the themes they cover.
+essays:
+  - {title: Leading a five-person solar station build, themes: [Leadership], words: 480}
+  - {title: Clean power for rural clinics, themes: [Career plan, Development impact], words: 520}
+
+referees:
+  - {name: Dr. Usman (project supervisor), kind: Academic}
+  - {name: Engr. Okafor (NYSC supervisor), kind: Employer}

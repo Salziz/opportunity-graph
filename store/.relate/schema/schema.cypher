@@ -1,0 +1,1 @@
+CREATE FULLTEXT INDEX `opportunity_text` FOR (n:`Opportunity`) ON EACH [n.`name`, n.`summary`, n.`benefits`] OPTIONS {indexConfig: {`fulltext.analyzer`: 'standard-no-stop-words',`fulltext.eventually_consistent`: false}};

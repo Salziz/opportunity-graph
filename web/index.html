@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opportunity Graph · Relate in the browser</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Opportunity Graph</h1>
+    <p class="sub">Which scholarships can I get, what is missing, and why? Every answer is a Cypher query on
+      <a href="https://github.com/relatedb/relate" target="_blank" rel="noopener">Relate</a>, running in this page as WebAssembly. No server.</p>
+  </div>
+  <div class="controls">
+    <label>Applicant
+      <select id="person"></select>
+    </label>
+    <label>Today
+      <input type="date" id="today">
+    </label>
+  </div>
+</header>
+
+<main>
+  <section id="list-pane">
+    <h2>Programmes</h2>
+    <div id="status" class="muted">Loading Relate (WASM)…</div>
+    <ul id="opps"></ul>
+  </section>
+
+  <section id="graph-pane">
+    <div class="graph-head">
+      <h2 id="graph-title">Why?</h2>
+      <div class="legend">
+        <span class="dot ok"></span>passes
+        <span class="dot gap"></span>to do
+        <span class="dot block"></span>blocks
+      </div>
+    </div>
+    <svg id="graph" role="img" aria-label="Graph of the reasons behind the selected verdict"></svg>
+    <ul id="checks"></ul>
+  </section>
+
+  <section id="console-pane">
+    <h2>Ask the graph (Cypher)</h2>
+    <div id="presets"></div>
+    <textarea id="cypher" spellcheck="false"></textarea>
+    <div class="row">
+      <button id="run">Run query</button>
+      <span id="timing" class="muted"></span>
+    </div>
+    <div id="result"></div>
+  </section>
+</main>
+
+<footer class="muted">
+  Data checked 2026-12-05 from official programme pages; always confirm dates on the programme's own site.
+  Demo applicants are fictional. Source: <a href="https://github.com/Salziz/opportunity-graph">github.com/Salziz/opportunity-graph</a>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

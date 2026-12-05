@@ -1,0 +1,107 @@
+# Shared vocabulary for the graph: countries, eligibility lists, fields,
+# degree levels, document types, essay themes and languages.
+
+countries:
+  - {code: NG, name: Nigeria}
+  - {code: GH, name: Ghana}
+  - {code: KE, name: Kenya}
+  - {code: ZA, name: South Africa}
+  - {code: EG, name: Egypt}
+  - {code: IN, name: India}
+  - {code: GB, name: United Kingdom}
+  - {code: DE, name: Germany}
+  - {code: SE, name: Sweden}
+  - {code: HU, name: Hungary}
+  - {code: ES, name: Spain}
+  - {code: FR, name: France}
+
+# Programmes rarely say "Nigeria is eligible". They say "countries on list X".
+# Modelling the list as its own node gives the multi-hop eligibility path
+#   (Person)-[:CITIZEN_OF]->(Country)-[:MEMBER_OF]->(CountryList)<-[:OPEN_TO]-(Opportunity)
+country_lists:
+  - name: Chevening-eligible countries
+    members: [NG, GH, KE, ZA, EG, IN]
+  - name: Commonwealth Shared Scholarship countries
+    members: [NG, GH, KE, ZA, IN]
+  - name: SI Global Professionals countries (34)
+    members: [NG, KE, ZA, EG]
+  - name: DAC developing countries (EPOS)
+    members: [NG, GH, KE, ZA, EG, IN]
+  - name: Stipendium Hungaricum sending partners
+    members: [NG, GH, KE, ZA, EG, IN]
+  - name: Any country
+    members: [NG, GH, KE, ZA, EG, IN, GB, DE, SE, HU, ES, FR]
+  - name: Nigeria only
+    members: [NG]
+
+# Field hierarchy: child -> parent. Eligibility walks PART_OF* upwards.
+fields:
+  - {name: Any field}
+  - {name: STEM, part_of: Any field}
+  - {name: Engineering, part_of: STEM}
+  - {name: Natural Sciences, part_of: STEM}
+  - {name: Mechatronics, part_of: Engineering}
+  - {name: Electrical Engineering, part_of: Engineering}
+  - {name: Mechanical Engineering, part_of: Engineering}
+  - {name: Computer Engineering, part_of: Engineering}
+  - {name: Renewable Energy, part_of: Engineering}
+  - {name: Oil and Gas related, part_of: STEM}
+  - {name: ICT, part_of: STEM}
+  - {name: Development-related fields, part_of: Any field}
+  - {name: Social Sciences, part_of: Any field}
+  - {name: Economics, part_of: Social Sciences}
+
+# Fields that a programme accepts because they "count as" another field.
+field_also_counts_as:
+  - {field: Renewable Energy, counts_as: Oil and Gas related}   # PTDF sponsors renewable energy courses
+  - {field: Engineering, counts_as: Development-related fields}  # many EPOS courses are engineering/energy
+  - {field: Economics, counts_as: Development-related fields}
+
+degree_levels:
+  - {name: Bachelor, rank: 1}
+  - {name: Master, rank: 2}
+  - {name: PhD, rank: 3}
+
+# UK-style classes, ranked so a programme can say "at least 2:1"
+degree_classes:
+  - {name: First Class, rank: 4}
+  - {name: Second Class Upper (2:1), rank: 3}
+  - {name: Second Class Lower (2:2), rank: 2}
+  - {name: Third Class, rank: 1}
+
+doc_types:
+  - CV
+  - Europass CV
+  - Motivation letter
+  - Personal statement
+  - Reference letter
+  - Employer reference letter
+  - Proof of work experience
+  - Degree certificate
+  - Transcript
+  - Passport or national ID
+  - NYSC certificate
+  - English language certificate
+  - Second language certificate
+  - Medical certificate
+  - University admission or application
+  - Certificate of indigeneship
+  - WAEC/NECO result
+  - Proof of health insurance
+
+themes:
+  - Leadership
+  - Networking
+  - Career plan
+  - Why this country
+  - Course choice
+  - Development impact
+  - Technical motivation
+  - Personal background
+
+languages:
+  - English
+  - French
+  - German
+  - Spanish
+  - Hungarian

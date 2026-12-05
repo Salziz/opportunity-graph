@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+# your own profile stays private
+data/profiles/me.yaml
+data/profiles/*.private.yaml
+store/wal/.relate.lock

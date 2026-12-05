@@ -1,0 +1,33 @@
+# A second fictional demo applicant, to show hard blockers.
+id: kwame
+name: Kwame Mensah (demo)
+citizen_of: GH
+
+degrees:
+  - level: Bachelor
+    title: BSc Economics
+    field: Economics
+    class: Second Class Lower (2:2)
+    year: 2019
+
+languages:
+  - {language: English, level: C2}
+  - {language: German, level: B1}
+
+experience:
+  - {role: Policy analyst, hours: 7000, after_degree: true, leadership: true}
+
+documents:
+  - {type: CV, status: ready}
+  - {type: Europass CV, status: ready}
+  - {type: Degree certificate, status: ready}
+  - {type: Transcript, status: ready}
+  - {type: Passport or national ID, status: ready}
+  - {type: English language certificate, status: ready}
+  - {type: Proof of work experience, status: ready}
+
+essays:
+  - {title: Leading a budget reform team, themes: [Leadership, Career plan], words: 500}
+
+referees:
+  - {name: Ms. Asante (line manager), kind: Employer}
