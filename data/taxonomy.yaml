@@ -14,23 +14,30 @@ countries:
   - {code: HU, name: Hungary}
   - {code: ES, name: Spain}
   - {code: FR, name: France}
+  - {code: ET, name: Ethiopia}
+  - {code: UG, name: Uganda}
+  - {code: TZ, name: Tanzania}
+  - {code: RW, name: Rwanda}
+  - {code: SN, name: Senegal}
+  - {code: CM, name: Cameroon}
+  - {code: XX, name: Another country}
 
 # Programmes rarely say "Nigeria is eligible". They say "countries on list X".
 # Modelling the list as its own node gives the multi-hop eligibility path
 #   (Person)-[:CITIZEN_OF]->(Country)-[:MEMBER_OF]->(CountryList)<-[:OPEN_TO]-(Opportunity)
 country_lists:
   - name: Chevening-eligible countries
-    members: [NG, GH, KE, ZA, EG, IN]
+    members: [NG, GH, KE, ZA, EG, IN, ET, UG, TZ, RW, SN, CM]
   - name: Commonwealth Shared Scholarship countries
-    members: [NG, GH, KE, ZA, IN]
+    members: [NG, GH, KE, ZA, IN, UG]
   - name: SI Global Professionals countries (34)
-    members: [NG, KE, ZA, EG]
+    members: [NG, KE, ZA, EG, ET, UG, TZ, RW, SN]
   - name: DAC developing countries (EPOS)
-    members: [NG, GH, KE, ZA, EG, IN]
+    members: [NG, GH, KE, ZA, EG, IN, ET, UG, TZ, RW, SN, CM]
   - name: Stipendium Hungaricum sending partners
     members: [NG, GH, KE, ZA, EG, IN]
   - name: Any country
-    members: [NG, GH, KE, ZA, EG, IN, GB, DE, SE, HU, ES, FR]
+    members: [NG, GH, KE, ZA, EG, IN, GB, DE, SE, HU, ES, FR, ET, UG, TZ, RW, SN, CM, XX]
   - name: Nigeria only
     members: [NG]
 
@@ -47,6 +54,19 @@ fields:
   - {name: Renewable Energy, part_of: Engineering}
   - {name: Oil and Gas related, part_of: STEM}
   - {name: ICT, part_of: STEM}
+  - {name: Computer Science, part_of: ICT}
+  - {name: Civil Engineering, part_of: Engineering}
+  - {name: Chemical Engineering, part_of: Engineering}
+  - {name: Petroleum Engineering, part_of: Engineering}
+  - {name: Physics, part_of: Natural Sciences}
+  - {name: Chemistry, part_of: Natural Sciences}
+  - {name: Biology, part_of: Natural Sciences}
+  - {name: Agriculture, part_of: STEM}
+  - {name: Health Sciences, part_of: Any field}
+  - {name: Business and Management, part_of: Social Sciences}
+  - {name: Law, part_of: Any field}
+  - {name: Education, part_of: Any field}
+  - {name: Arts and Humanities, part_of: Any field}
   - {name: Development-related fields, part_of: Any field}
   - {name: Social Sciences, part_of: Any field}
   - {name: Economics, part_of: Social Sciences}
@@ -56,6 +76,9 @@ field_also_counts_as:
   - {field: Renewable Energy, counts_as: Oil and Gas related}   # PTDF sponsors renewable energy courses
   - {field: Engineering, counts_as: Development-related fields}  # many EPOS courses are engineering/energy
   - {field: Economics, counts_as: Development-related fields}
+  - {field: Agriculture, counts_as: Development-related fields}
+  - {field: Health Sciences, counts_as: Development-related fields}
+  - {field: Petroleum Engineering, counts_as: Oil and Gas related}
 
 degree_levels:
   - {name: Bachelor, rank: 1}

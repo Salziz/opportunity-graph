@@ -3,62 +3,199 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Opportunity Graph · Relate in the browser</title>
+<title>Opportunity Graph · find scholarships you can actually get</title>
+<meta name="description" content="Check yourself against real scholarships and internships, see exactly why you qualify or not, and get your next steps. Runs in your browser on the Relate graph database.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <div>
-    <h1>Opportunity Graph</h1>
-    <p class="sub">Which scholarships can I get, what is missing, and why? Every answer is a Cypher query on
-      <a href="https://github.com/relatedb/relate" target="_blank" rel="noopener">Relate</a>, running in this page as WebAssembly. No server.</p>
-  </div>
-  <div class="controls">
-    <label>Applicant
-      <select id="person"></select>
-    </label>
-    <label>Today
-      <input type="date" id="today">
-    </label>
-  </div>
+<header class="topbar">
+  <a class="brand" href="#" id="home-link"><span class="logo">◆</span> Opportunity Graph</a>
+  <nav>
+    <span id="engine-status" class="engine loading">Starting the graph engine…</span>
+    <button class="ghost" id="nav-about">How it works</button>
+  </nav>
 </header>
 
-<main>
-  <section id="list-pane">
-    <h2>Programmes</h2>
-    <div id="status" class="muted">Downloading the Relate engine (WebAssembly, about 7 MB). This takes a few seconds the first time…</div>
-    <ul id="opps"></ul>
-  </section>
+<!-- 1. Welcome -->
+<section id="view-welcome" class="view active">
+  <div class="hero">
+    <h1>Find the scholarships you can actually get, and exactly what's missing.</h1>
+    <p class="lead">Answer a few questions about your degree, languages and documents. We check you against
+      <b id="opp-count">8</b> real scholarships and internships, explain every yes or no, and tell you what to do next.</p>
+    <div class="cta">
+      <button class="primary big" id="start-me" disabled>Check my eligibility</button>
+      <button class="secondary big" id="start-demo" disabled>See an example first</button>
+    </div>
+    <p class="fine" id="cta-note">Loading the graph engine (about 7 MB, a few seconds the first time)…</p>
+  </div>
+  <ol class="steps">
+    <li><span>1</span><b>Tell us about you</b>Degree, country, languages and the documents you already have.</li>
+    <li><span>2</span><b>See where you qualify</b>Every programme gets a clear yes or no, with the reason.</li>
+    <li><span>3</span><b>Get your to-do list</b>Which document to get first, which essay to reuse, and what's due soon.</li>
+  </ol>
+  <div class="programmes-preview">
+    <h3>Programmes checked</h3>
+    <ul id="preview-list"></ul>
+    <p class="fine">Rules and dates checked on 5 Dec 2026 against each programme's page. Always confirm on the official site before applying.</p>
+  </div>
+</section>
 
-  <section id="graph-pane">
-    <div class="graph-head">
-      <h2 id="graph-title">Why?</h2>
-      <div class="legend">
-        <span class="dot ok"></span>passes
-        <span class="dot gap"></span>to do
-        <span class="dot block"></span>blocks
+<!-- 2. Profile form -->
+<section id="view-form" class="view">
+  <div class="narrow">
+    <h2>Tell us about you</h2>
+    <p class="muted">Only the basics. You can change anything later.</p>
+    <form id="profile-form">
+      <fieldset>
+        <legend>About you</legend>
+        <label>Your first name <span class="opt">(optional)</span><input name="name" placeholder="e.g. Salim" maxlength="40"></label>
+        <label>Country of citizenship<select name="country" required></select>
+          <span class="hint">Not listed? Pick "Another country" and we'll check the programmes open to everyone.</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Your degree</legend>
+        <div class="grid2">
+          <label>Highest degree<select name="level" required></select></label>
+          <label>Year you finished (or will finish)<input name="year" type="number" min="1980" max="2030" required></label>
+        </div>
+        <label>Subject<select name="field" required></select></label>
+        <label>Grade / class<select name="class"></select>
+          <span class="hint">On a 5-point CGPA: First Class is 4.50+, 2:1 is 3.50–4.49, 2:2 is 2.40–3.49.</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Work experience after your degree</legend>
+        <label>Roughly how many hours have you worked since graduating?
+          <input name="hours" type="number" min="0" step="100" value="0">
+          <span class="hint">A year of full-time work is about 1,700 hours. Internships, NYSC and volunteering count for many programmes.</span></label>
+        <label class="check"><input type="checkbox" name="leader"> I have led a team, a project or a community group</label>
+      </fieldset>
+      <fieldset>
+        <legend>Languages</legend>
+        <div class="grid2">
+          <label>English level<select name="english"></select></label>
+          <label>Another language <span class="opt">(optional)</span>
+            <span class="pair"><select name="lang2"></select><select name="lang2level"></select></span></label>
+        </div>
+        <p class="hint">A1–A2 means beginner, B1–B2 means you can study in it, C1–C2 means fluent. Most people schooled in English in Nigeria are C1.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Documents you already have ready</legend>
+        <div id="doc-checks" class="checks"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Essays you have already written</legend>
+        <p class="hint">Tick a topic if you have a finished essay or statement about it. We'll show where you can reuse it.</p>
+        <div id="essay-checks" class="checks"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Referees</legend>
+        <label>How many people could write you a reference letter?<select name="referees">
+          <option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+      </fieldset>
+      <div class="form-actions">
+        <button type="button" class="secondary" id="form-back">Back</button>
+        <button type="submit" class="primary big">Show my results</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- 3. Results -->
+<section id="view-results" class="view">
+  <div class="results-head">
+    <div>
+      <h2 id="summary-title">Your results</h2>
+      <p id="summary-line" class="lead-s"></p>
+    </div>
+    <div class="who">
+      <label>Showing <select id="person"></select></label>
+      <button class="secondary" id="edit-profile">Edit details</button>
+    </div>
+  </div>
+
+  <div class="results">
+    <div class="cards-col">
+      <div class="filter">
+        <button class="chip on" data-f="all">All</button>
+        <button class="chip" data-f="yes">I qualify</button>
+        <button class="chip" data-f="open">Open now</button>
+      </div>
+      <ul id="cards"></ul>
+    </div>
+
+    <div class="detail" id="detail">
+      <div class="detail-head">
+        <div>
+          <h3 id="d-title"></h3>
+          <p id="d-sub" class="muted"></p>
+        </div>
+        <a id="d-link" class="ghost-link" target="_blank" rel="noopener">Official page ↗</a>
+      </div>
+      <div id="d-verdict" class="verdict"></div>
+      <div class="detail-grid">
+        <div>
+          <h4>Why</h4>
+          <ul id="d-checks" class="checklist"></ul>
+        </div>
+        <div>
+          <h4 id="d-todo-h">Your to-do list</h4>
+          <ul id="d-todo" class="todo-list"></ul>
+          <div id="d-essays"></div>
+        </div>
+        <div class="graph-col">
+          <div class="graph-head">
+            <h4>The reasons, as a graph</h4>
+            <div class="graph-tools">
+              <button class="ghost small" id="g-fit">Fit</button>
+              <button class="ghost small" id="g-full">Whole database</button>
+            </div>
+          </div>
+          <div id="cy"></div>
+          <div class="legend">
+            <span><i class="ln ok"></i>passes</span><span><i class="ln gap"></i>to do</span><span><i class="ln block"></i>blocks you</span>
+            <span class="muted">Drag, zoom, hover or click a dot.</span>
+          </div>
+          <div id="node-info" class="node-info" hidden></div>
+        </div>
       </div>
     </div>
-    <svg id="graph" role="img" aria-label="Graph of the reasons behind the selected verdict"></svg>
-    <ul id="checks"></ul>
-  </section>
+  </div>
 
-  <section id="console-pane">
-    <h2>Ask the graph (Cypher)</h2>
-    <div id="presets"></div>
-    <textarea id="cypher" spellcheck="false"></textarea>
-    <div class="row">
-      <button id="run">Run query</button>
-      <span id="timing" class="muted"></span>
+  <div class="ask">
+    <h3>Ask a question</h3>
+    <form id="ask-form" class="ask-box">
+      <input id="ask-input" placeholder="Try: what should I do first? · which essay can I reuse? · scholarships for robotics" autocomplete="off">
+      <button class="primary">Ask</button>
+    </form>
+    <div class="chips" id="quick-qs">
+      <button class="chip" data-q="next">What should I do first?</button>
+      <button class="chip" data-q="essays">Which essays can I reuse?</button>
+      <button class="chip" data-q="due">What's due soon?</button>
+      <button class="chip" data-q="whatif-lang">What if I learn French to A2?</button>
+      <button class="chip" data-q="whatif-hours">What if I work one more year?</button>
+      <button class="chip" data-q="conflicts">Which ones can't I hold together?</button>
     </div>
-    <div id="result"></div>
-  </section>
-</main>
+    <div id="answer" class="answer" hidden>
+      <div id="answer-body"></div>
+      <details id="answer-q">
+        <summary>For the curious: the graph query (Cypher) behind this answer</summary>
+        <textarea id="cypher" spellcheck="false"></textarea>
+        <div class="row"><button class="secondary small" id="run">Run query</button><span id="timing" class="muted"></span></div>
+        <div id="result"></div>
+      </details>
+    </div>
+    <p class="fine">Answers come straight from the graph, not from an AI model, so they don't make things up. To ask in full sentences, connect the same graph to an AI assistant through MCP (see the project README).</p>
+  </div>
+</section>
 
-<footer class="muted">
-  Data checked 2026-12-05 from official programme pages; always confirm dates on the programme's own site.
-  Demo applicants are fictional. Source: <a href="https://github.com/Salziz/opportunity-graph">github.com/Salziz/opportunity-graph</a>
-</footer>
+<dialog id="about">
+  <h3>How it works</h3>
+  <p>Opportunity Graph stores scholarship rules and your profile as a <b>graph</b>: dots for things (you, your degree, a country list, a document) and lines for how they connect.</p>
+  <p>To check a programme, it looks for a path from you to it. For example: <i>your BEng in Mechatronics → is part of Engineering → counts as a development-related field ← accepted by DAAD EPOS</i>. If the path exists, you pass. If a link is missing, that missing link is the reason, so every answer can be explained.</p>
+  <p>The graph runs inside this page using <a href="https://github.com/relatedb/relate" target="_blank" rel="noopener">Relate</a>, Neo4j's embedded graph database, compiled to WebAssembly. There's no server, and your details never leave your browser.</p>
+  <p class="fine">Programme data checked 5 Dec 2026. Demo applicants are fictional. Code: <a href="https://github.com/Salziz/opportunity-graph" target="_blank" rel="noopener">github.com/Salziz/opportunity-graph</a></p>
+  <form method="dialog"><button class="primary">Got it</button></form>
+</dialog>
 
 <script type="module" src="app.js"></script>
 </body>
