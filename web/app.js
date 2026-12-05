@@ -12,7 +12,10 @@ function q(cypher, params) {
 }
 
 async function boot() {
+  const slow = setTimeout(() => { $("#status").textContent += " Still loading on a slow connection, please wait."; }, 8000);
   await init();
+  clearTimeout(slow);
+  $("#status").textContent = "Relate is running. Building the graph…";
   state.db = new RelateDb();
   const seed = await (await fetch("seed.cypher")).text();
   const t0 = performance.now();
