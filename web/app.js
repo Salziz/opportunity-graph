@@ -199,7 +199,7 @@ function assessAll(pid) {
 
   for (const r of q(`MATCH (o:Opportunity) WHERE o.max_years_since_degree IS NOT NULL MATCH (:Person {id: $pid})-[:HOLDS]->(d:Degree)
                      WITH o, $year - max(d.year) AS age RETURN o.id AS id, o.max_years_since_degree AS mx, age, age <= o.max_years_since_degree AS ok`, P))
-    add(r.id, r.ok ? { k: "ok", t: `Your degree is recent enough (${r.age} years, limit ${r.mx})` } : { k: "block", t: `Your degree is ${r.age} years old; the limit is ${r.mx}` });
+    add(r.id, r.ok ? { k: "ok", t: `Your degree is recent enough (${r.age} year${r.age === 1 ? "" : "s"} old, limit ${r.mx})` } : { k: "block", t: `Your degree is ${r.age} years old; the limit is ${r.mx}` });
 
   for (const r of q(`MATCH (o:Opportunity) WHERE o.min_work_hours > 0 OPTIONAL MATCH (:Person {id: $pid})-[:HAS_EXPERIENCE]->(e)
                      WITH o, sum(CASE WHEN e.after_degree THEN e.hours ELSE 0 END) AS have RETURN o.id AS id, o.min_work_hours AS need, have, have >= o.min_work_hours AS ok`, P)) {
