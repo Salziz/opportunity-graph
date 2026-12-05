@@ -36,9 +36,9 @@ async function boot() {
   $("#cta-note").textContent = "Takes about 2 minutes. Nothing you type leaves your browser.";
   $("#start-me").disabled = $("#start-demo").disabled = false;
 
-  const opps = q("MATCH (o:Opportunity)-[:STUDY_IN]->(c:Country) RETURN o.name AS name, o.kind AS kind, c.name AS country, o.deadline AS deadline ORDER BY o.deadline");
+  const opps = q("MATCH (o:Opportunity)-[:STUDY_IN]->(c:Country) RETURN o.name AS name, o.kind AS kind, c.name AS country, c.code AS cc, o.deadline AS deadline ORDER BY o.deadline");
   $("#opp-count").textContent = opps.length;
-  $("#preview-list").innerHTML = opps.map((o) => `<li><b>${esc(o.name)}</b>${esc(o.kind)} · ${esc(o.country)}</li>`).join("");
+  $("#preview-list").innerHTML = opps.map((o) => `<li data-cc="${esc(o.cc)}"><b>${esc(o.name)}</b>${esc(o.kind)} · ${esc(o.country)}</li>`).join("");
   fillForm();
   wire();
 
@@ -320,7 +320,8 @@ function renderDetail() {
   $("#d-link").href = a.url;
   const v = verdictWords(a);
   $("#d-verdict").className = "verdict " + v.cls;
-  $("#d-verdict").innerHTML = `${esc(v.head)}${v.sub ? `<small>${esc(v.sub)}</small>` : ""}`;
+  const stamp = a.blocked ? ["no", "Not eligible"] : a.window === "closed" ? ["closed", "Round closed"] : a.todo.length ? ["todo", "Eligible"] : ["yes", "Ready"];
+  $("#d-verdict").innerHTML = `${esc(v.head)}${v.sub ? `<small>${esc(v.sub)}</small>` : ""}<span class="stamp ${stamp[0]}">${stamp[1]}</span>`;
   const icon = { ok: "✓", gap: "!", block: "✕" };
   const shown = a.checks.filter((c) => !c.doc);
   const docsReady = a.checks.filter((c) => c.doc).length;
@@ -335,15 +336,15 @@ function renderDetail() {
 
 // ------------------------------------------------------------- the graph
 const KIND = {
-  Person: { c: "#3b5bdb", label: "Applicant", shape: "ellipse", size: 46 },
-  Opportunity: { c: "#7048e8", label: "Programme", shape: "round-rectangle", size: 46 },
-  Country: { c: "#1098ad", label: "Country" }, CountryList: { c: "#0c8599", label: "Country list (who can apply)", shape: "round-tag" },
-  Degree: { c: "#2b8a3e", label: "Your degree" }, Field: { c: "#37b24d", label: "Subject area", shape: "round-diamond" },
+  Person: { c: "#1f4d3a", label: "Applicant", shape: "ellipse", size: 46 },
+  Opportunity: { c: "#6b4fa0", label: "Programme", shape: "round-rectangle", size: 46 },
+  Country: { c: "#3d7f8f", label: "Country" }, CountryList: { c: "#2f6d7a", label: "Country list (who can apply)", shape: "round-tag" },
+  Degree: { c: "#2c6a50", label: "Your degree" }, Field: { c: "#c08a2b", label: "Subject area", shape: "round-diamond" },
   DegreeLevel: { c: "#5c940d", label: "Degree level" }, DegreeClass: { c: "#5c940d", label: "Degree class" },
-  Language: { c: "#f08c00", label: "Language" }, DocReady: { c: "#2f9e44", label: "Document (ready)", shape: "round-rectangle" },
-  DocMissing: { c: "#e8590c", label: "Document (missing)", shape: "round-rectangle" }, DocType: { c: "#868e96", label: "Document type", shape: "round-rectangle" },
-  Prompt: { c: "#ae3ec9", label: "Essay question", shape: "round-rectangle" }, Theme: { c: "#d6336c", label: "Essay topic", shape: "round-triangle" },
-  Essay: { c: "#2f9e44", label: "Essay you wrote" }, Experience: { c: "#495057", label: "Experience" }, Referee: { c: "#495057", label: "Referee" },
+  Language: { c: "#d08a3a", label: "Language" }, DocReady: { c: "#2f7a4b", label: "Document (ready)", shape: "round-rectangle" },
+  DocMissing: { c: "#b8620f", label: "Document (missing)", shape: "round-rectangle" }, DocType: { c: "#868e96", label: "Document type", shape: "round-rectangle" },
+  Prompt: { c: "#8a5a9e", label: "Essay question", shape: "round-rectangle" }, Theme: { c: "#b0476b", label: "Essay topic", shape: "round-triangle" },
+  Essay: { c: "#2f7a4b", label: "Essay you wrote" }, Experience: { c: "#495057", label: "Experience" }, Referee: { c: "#495057", label: "Referee" },
   Milestone: { c: "#adb5bd", label: "Date" }, Org: { c: "#adb5bd", label: "Organisation" },
 };
 const EDGE_WORDS = { CITIZEN_OF: "citizen of", MEMBER_OF: "is on", OPEN_TO: "open to", HOLDS: "holds", IN_FIELD: "in", PART_OF: "part of",
@@ -435,19 +436,19 @@ function drawGraph() {
     layout: state.full ? { name: "cose", animate: false, nodeRepulsion: 9000, idealEdgeLength: 70, padding: 20 }
       : { name: "preset", positions: layoutWhy(g.nodes, g.meId, g.oppId), padding: 24 },
     style: [
-      { selector: "node", style: { "background-color": "data(color)", label: "data(label)", "font-size": 12, color: "#1d2433",
+      { selector: "node", style: { "background-color": "data(color)", label: "data(label)", "font-size": 12, "font-family": "Instrument Sans, sans-serif", color: "#1d2a23",
         "text-valign": "bottom", "text-margin-y": 6, "text-wrap": "wrap", "text-max-width": 150, width: 22, height: 22,
-        "text-background-color": "#fff", "text-background-opacity": 0.85, "text-background-padding": 2, "text-background-shape": "roundrectangle",
-        "border-width": 2, "border-color": "#fff" } },
+        "text-background-color": "#fffcf4", "text-background-opacity": 0.9, "text-background-padding": 2, "text-background-shape": "roundrectangle",
+        "border-width": 1.5, "border-color": "#1d2a23" } },
       ...Object.entries(shapes).filter(([, v]) => v.shape || v.size).map(([k, v]) => ({ selector: "node." + k, style: { shape: v.shape || "ellipse", ...(v.size ? { width: v.size, height: v.size, "font-size": 14, "font-weight": 700 } : {}) } })),
       { selector: "edge", style: { width: 2, "curve-style": "bezier", "target-arrow-shape": "triangle", "arrow-scale": 0.8, "line-color": "#adb5bd", "target-arrow-color": "#adb5bd",
-        label: "data(label)", "font-size": 10, color: "#5d6779", "text-rotation": "autorotate", "text-background-color": "#fff", "text-background-opacity": 0.9, "text-background-padding": 1 } },
-      { selector: "edge.ok", style: { "line-color": "#51cf66", "target-arrow-color": "#51cf66" } },
-      { selector: "edge.gap", style: { "line-color": "#ff922b", "target-arrow-color": "#ff922b", "line-style": "dashed" } },
-      { selector: "edge.block", style: { "line-color": "#fa5252", "target-arrow-color": "#fa5252", "line-style": "dashed", width: 3 } },
-      { selector: "edge.plain", style: { label: "", width: 1, "line-color": "#ced4da", "target-arrow-color": "#ced4da" } },
+        label: "data(label)", "font-size": 10, color: "#5f6b62", "text-rotation": "autorotate", "text-background-color": "#fffcf4", "text-background-opacity": 0.9, "text-background-padding": 1 } },
+      { selector: "edge.ok", style: { "line-color": "#2f7a4b", "target-arrow-color": "#2f7a4b" } },
+      { selector: "edge.gap", style: { "line-color": "#b8620f", "target-arrow-color": "#b8620f", "line-style": "dashed" } },
+      { selector: "edge.block", style: { "line-color": "#a8392a", "target-arrow-color": "#a8392a", "line-style": "dashed", width: 3 } },
+      { selector: "edge.plain", style: { label: "", width: 1, "line-color": "#c9bc9f", "target-arrow-color": "#c9bc9f" } },
       { selector: ".faded", style: { opacity: 0.15 } },
-      { selector: "node:selected", style: { "border-color": "#1d2433", "border-width": 3 } },
+      { selector: "node:selected", style: { "border-color": "#c08a2b", "border-width": 4 } },
     ],
   });
   const cy = state.cy;

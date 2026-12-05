@@ -9,7 +9,7 @@
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="#" id="home-link"><span class="logo">◆</span> Opportunity Graph</a>
+  <a class="brand" href="#" id="home-link"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Opportunity Graph</a>
   <nav>
     <span id="engine-status" class="engine loading">Starting the graph engine…</span>
     <button class="ghost" id="nav-about">How it works</button>
@@ -19,14 +19,30 @@
 <!-- 1. Welcome -->
 <section id="view-welcome" class="view active">
   <div class="hero">
-    <h1>Find the scholarships you can actually get, and exactly what's missing.</h1>
-    <p class="lead">Answer a few questions about your degree, languages and documents. We check you against
-      <b id="opp-count">8</b> real scholarships and internships, explain every yes or no, and tell you what to do next.</p>
-    <div class="cta">
-      <button class="primary big" id="start-me" disabled>Check my eligibility</button>
-      <button class="secondary big" id="start-demo" disabled>See an example first</button>
+    <div class="hero-text">
+      <p class="kicker">Scholarships &amp; internships · checked against the real rules</p>
+      <h1>Find the scholarships you can <em>actually</em> get, and exactly what's missing.</h1>
+      <p class="lead">Answer a few questions about your degree, languages and documents. We check you against
+        <b id="opp-count">12</b> real programmes, explain every yes or no, and tell you what to do next.</p>
+      <div class="cta">
+        <button class="primary big" id="start-me" disabled>Check my eligibility</button>
+        <button class="secondary big" id="start-demo" disabled>See an example first</button>
+      </div>
+      <p class="fine" id="cta-note">Loading the graph engine (about 7 MB, a few seconds the first time)…</p>
     </div>
-    <p class="fine" id="cta-note">Loading the graph engine (about 7 MB, a few seconds the first time)…</p>
+    <figure class="hero-path" aria-label="Example of a reason: a mechatronics degree counts for DAAD EPOS">
+      <figcaption>How a reason looks</figcaption>
+      <ol>
+        <li><span class="dot you"></span><b>Your BEng</b><small>Mechatronics</small></li>
+        <li class="link">is part of</li>
+        <li><span class="dot idea"></span><b>Engineering</b></li>
+        <li class="link">counts as</li>
+        <li><span class="dot idea"></span><b>Development-related fields</b></li>
+        <li class="link">accepted by</li>
+        <li><span class="dot prog"></span><b>DAAD EPOS</b><small>Germany</small></li>
+      </ol>
+      <div class="stamp yes">Eligible</div>
+    </figure>
   </div>
   <ol class="steps">
     <li><span>1</span><b>Tell us about you</b>Degree, country, languages and the documents you already have.</li>
@@ -48,7 +64,7 @@
     <form id="profile-form">
       <fieldset>
         <legend>About you</legend>
-        <label>Your first name <span class="opt">(optional)</span><input name="name" placeholder="e.g. Salim" maxlength="40"></label>
+        <label>Your first name <span class="opt">(optional)</span><input name="name" placeholder="e.g. Amina" maxlength="40"></label>
         <label>Country of citizenship<select name="country" required></select>
           <span class="hint">Not listed? Pick "Another country" and we'll check the programmes open to everyone.</span></label>
       </fieldset>

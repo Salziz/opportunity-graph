@@ -25,3 +25,5 @@ web/vendor/relate-wasm/ is the unmodified @relate/relate-wasm 1.5.0 npm
 package (Apache License 2.0, https://github.com/relatedb/relate).
 web/vendor/cytoscape/ is the unmodified Cytoscape.js 3.35.0 ESM build
 (MIT License, https://github.com/cytoscape/cytoscape.js); its licence is in that folder.
+web/vendor/fonts/ holds Fraunces and Instrument Sans (SIL Open Font License 1.1,
+from the @fontsource npm packages); the licences are in that folder.
