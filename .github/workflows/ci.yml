@@ -11,6 +11,7 @@ jobs:
       # First use the committed store exactly as a judge would after cloning
       - run: oppgraph --today 2026-12-05 match
       - run: pytest -q
+      - run: node --test worker/worker.test.mjs
       # Then check the store can be rebuilt from data/
       - run: oppgraph build
       - run: oppgraph --today 2026-12-05 match

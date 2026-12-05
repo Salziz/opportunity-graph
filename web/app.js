@@ -3,6 +3,7 @@
 // every answer on this page is a Cypher query against it. Cytoscape.js draws the "why" graph.
 import init, { RelateDb } from "./vendor/relate-wasm/relate.js";
 import cytoscape from "./vendor/cytoscape/cytoscape.esm.min.mjs";
+import { CHAT_URL } from "./config.js";
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -44,6 +45,7 @@ async function boot() {
 
   const saved = localStorage.getItem(STORE_KEY);
   if (saved) { try { writeProfile(JSON.parse(saved)); } catch (e) { console.warn(e); } }
+  chatInit();
   if (params.get("demo")) showResults(params.get("demo"));
   else if (params.get("view") === "form") showForm();
 }
@@ -80,8 +82,12 @@ function wire() {
   }));
   $("#g-fit").onclick = () => state.cy && state.cy.fit(undefined, 24);
   $("#g-full").onclick = () => { state.full = !state.full; $("#g-full").textContent = state.full ? "Back to the reasons" : "Whole database"; drawGraph(); };
-  $$("#quick-qs .chip").forEach((b) => (b.onclick = () => answer(b.dataset.q)));
-  $("#ask-form").onsubmit = (e) => { e.preventDefault(); const t = $("#ask-input").value.trim(); if (t) answer(intentOf(t), t); };
+  $$("#quick-qs .chip").forEach((b) => (b.onclick = () => (chat.on ? chatSend(b.textContent) : answer(b.dataset.q))));
+  $("#ask-form").onsubmit = (e) => {
+    e.preventDefault(); const t = $("#ask-input").value.trim(); if (!t) return;
+    if (chat.on) { $("#ask-input").value = ""; chatSend(t); } else answer(intentOf(t), t);
+  };
+  $("#chat-new").onclick = chatReset;
   $("#run").onclick = runConsole;
 }
 
@@ -583,3 +589,165 @@ function runConsole() {
 }
 
 boot().catch((e) => { $("#cta-note").innerHTML = `<span class="err">Could not start the graph engine: ${esc(e)}</span>`; console.error(e); });
+
+
+// ------------------------------------------------------------- AI chat
+// The model (via the proxy in worker/) only decides which graph tools to call.
+// Every tool below runs here, in the browser, as Cypher on the Relate graph, and
+// the conversation (with tool results) is kept so follow-up questions work.
+const chat = { on: false, messages: [], busy: false };
+const CHAT_KEY = "opportunity-graph-chat-v1";
+
+function chatInit() {
+  chat.on = !!CHAT_URL && params.get("ai") !== "off";
+  document.body.classList.toggle("ai-on", chat.on);
+  if (!chat.on) return;
+  try { chat.messages = JSON.parse(sessionStorage.getItem(CHAT_KEY) || "[]"); } catch { chat.messages = []; }
+  renderChat();
+}
+function chatReset() { chat.messages = []; sessionStorage.removeItem(CHAT_KEY); renderChat(); }
+function chatSave() { try { sessionStorage.setItem(CHAT_KEY, JSON.stringify(chat.messages.slice(-60))); } catch {} }
+
+function md(s) {
+  const lines = esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>").split("\n");
+  let html = "", list = null;
+  for (const l of lines) {
+    const m = l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/);
+    if (m) { const tag = /^\s*\d/.test(l) ? "ol" : "ul"; if (list !== tag) { if (list) html += `</${list}>`; html += `<${tag}>`; list = tag; } html += `<li>${m[1]}</li>`; continue; }
+    if (list) { html += `</${list}>`; list = null; }
+    if (l.trim()) html += `<p>${l.replace(/^#+\s*/, "")}</p>`;
+  }
+  return html + (list ? `</${list}>` : "");
+}
+
+function renderChat() {
+  const log = $("#chat-log");
+  const out = [];
+  let trace = [];
+  for (const m of chat.messages) {
+    if (m.role === "user") out.push(`<div class="msg user">${esc(m.content.replace(/^\[Context:[^\]]*\]\s*/, ""))}</div>`);
+    else if (m.role === "assistant" && m.tool_calls) trace.push(...m.tool_calls);
+    else if (m.role === "tool") { const c = trace.find((t) => t.id === m.tool_call_id); if (c) c._result = m.content; }
+    else if (m.role === "assistant") {
+      const tr = trace.length ? `<details class="trace"><summary>Checked the graph ${trace.length} time${trace.length > 1 ? "s" : ""}: ${esc([...new Set(trace.map((t) => t.function.name))].join(", "))}</summary>${
+        trace.map((t) => `<div class="call"><code>${esc(t.function.name)}(${esc(t.function.arguments)})</code><pre>${esc((t._result || "").slice(0, 1500))}</pre></div>`).join("")}</details>` : "";
+      out.push(`<div class="msg bot">${tr}${md(m.content || "")}</div>`);
+      trace = [];
+    }
+  }
+  if (chat.busy) out.push(`<div class="msg bot typing"><span></span><span></span><span></span> ${esc(chat.busy === true ? "Thinking…" : chat.busy)}</div>`);
+  log.innerHTML = out.join("") || `<p class="muted chat-empty">Ask anything about these results in your own words. I answer only from the graph, and I remember the conversation, so you can ask follow-ups like "why?" or "and for Kwame?".</p>`;
+  log.scrollTop = log.scrollHeight;
+}
+
+async function chatSend(text) {
+  if (chat.busy) return;
+  const who = state.pid === ME ? "the visitor ('me')" : `example applicant '${state.pid}'`;
+  const sel = state.list.find((x) => x.id === state.selected);
+  chat.messages.push({ role: "user", content: `[Context: applicant on screen is ${who}; programme open on screen: ${sel ? sel.id : "none"}; today is ${state.today}] ${text}` });
+  chat.busy = true; renderChat();
+  try {
+    for (let round = 0; round < 6; round++) {
+      const res = await fetch(CHAT_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: chat.messages }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `The assistant is unavailable (${res.status}).`);
+      const m = data.message;
+      if (m.tool_calls && m.tool_calls.length) {
+        chat.messages.push({ role: "assistant", content: m.content || "", tool_calls: m.tool_calls });
+        for (const c of m.tool_calls) {
+          chat.busy = `Checking the graph: ${c.function.name.replace(/_/g, " ")}…`; renderChat();
+          let result;
+          try { result = runTool(c.function.name, JSON.parse(c.function.arguments || "{}")); } catch (e) { result = { error: String(e.message || e) }; }
+          chat.messages.push({ role: "tool", tool_call_id: c.id, content: JSON.stringify(result).slice(0, 15000) });
+        }
+        continue;
+      }
+      chat.messages.push({ role: "assistant", content: m.content || "(no answer)" });
+      break;
+    }
+  } catch (e) {
+    chat.messages.push({ role: "assistant", content: `Sorry, ${e.message} You can still use the buttons above; they don't need the assistant.` });
+  }
+  chat.busy = false; chatSave(); renderChat();
+}
+
+// ---- tools: each one is Cypher over the in-browser Relate graph
+function personId(p) {
+  const id = String(p || state.pid || "amina").toLowerCase().trim();
+  const rows = q("MATCH (p:Person) WHERE p.id <> '__whatif' RETURN p.id AS id, toLower(p.name) AS name");
+  const hit = rows.find((r) => r.id === id) || rows.find((r) => r.name.includes(id)) || (/(^|\b)(me|you|i)\b/.test(id) && rows.find((r) => r.id === ME));
+  if (!hit) throw new Error(`No applicant '${p}'. Known: ${rows.map((r) => r.id).join(", ")}`);
+  return hit.id;
+}
+function oppId(o) {
+  const t = String(o || "").toLowerCase().trim();
+  const rows = q("MATCH (o:Opportunity) RETURN o.id AS id, toLower(o.name) AS name");
+  const hit = rows.find((r) => r.id === t) || rows.find((r) => r.name.includes(t)) || rows.find((r) => t.split(/\s+/).every((w) => r.name.includes(w) || r.id.includes(w)));
+  if (!hit) throw new Error(`No programme matching '${o}'. Known ids: ${rows.map((r) => r.id).join(", ")}`);
+  return hit.id;
+}
+const brief = (a) => ({ id: a.id, name: a.name, verdict: a.blocked ? "not eligible" : a.todo.length ? "eligible, with to-dos" : "eligible and ready",
+  to_do_count: a.blocked ? undefined : a.todo.length, blockers: a.blocked ? a.checks.filter((c) => c.k === "block").map((c) => c.t) : undefined,
+  window: a.window, deadline: a.deadline, opens: a.window === "upcoming" ? a.opens : undefined, days_left: a.window === "closed" ? undefined : a.days,
+  next_cycle: a.window === "closed" ? a.next_cycle : undefined, country: a.country, kind: a.kind });
+
+function simulate(pid, ch) {
+  const hypo = structuredClone(readProfile(pid)); hypo.id = "__whatif";
+  const did = [];
+  if (ch.language) {
+    const lang = q("MATCH (l:Language) WHERE toLower(l.name) = toLower($n) RETURN l.name AS n", { n: ch.language })[0]?.n;
+    if (!lang) throw new Error(`Unknown language ${ch.language}`);
+    const lv = String(ch.level || "A2").toUpperCase();
+    if (lang === "English") hypo.english = lv; else { hypo.lang2 = lang; hypo.lang2level = lv; }
+    did.push(`${lang} at ${lv}`);
+  }
+  if (ch.add_work_hours) { hypo.hours += Number(ch.add_work_hours); did.push(`+${ch.add_work_hours} work hours`); }
+  if (ch.add_documents) { hypo.docs = [...new Set([...hypo.docs, ...ch.add_documents])]; did.push(`documents ready: ${ch.add_documents.join(", ")}`); }
+  if (ch.degree_class) { hypo.class = ch.degree_class; did.push(`degree class ${ch.degree_class}`); }
+  const before = new Map(assessAll(pid).map((a) => [a.id, a]));
+  try { writeProfile(hypo); var after = assessAll("__whatif"); }
+  finally { q("MATCH (p:Person {id: '__whatif'}) OPTIONAL MATCH (p)-[:HOLDS|HAS_EXPERIENCE|WROTE|CAN_ASK]->(x) DETACH DELETE x, p"); }
+  const changes = after.map((a) => ({ a, b: before.get(a.id) })).filter(({ a, b }) => a.blocked !== b.blocked || a.todo.length !== b.todo.length)
+    .map(({ a, b }) => ({ programme: a.name, before: b.blocked ? "not eligible" : `${b.todo.length} to-dos`, after: a.blocked ? "not eligible" : `${a.todo.length} to-dos` }));
+  return { simulated: did, changes, note: "A temporary copy was written to the graph, checked, and deleted. The real profile is unchanged." };
+}
+
+function runTool(name, args) {
+  if (name === "list_people") return q("MATCH (p:Person) WHERE p.id <> '__whatif' RETURN p.id AS id, p.name AS name");
+  if (name === "search_opportunities") return q(QUERIES.search, { text: String(args.text || "") }).map((r) => ({ id: r.id, name: r.programme, summary: r.summary }));
+  if (name === "read_cypher") {
+    const query = String(args.query || "");
+    if (/\b(CREATE|MERGE|DELETE|DETACH|SET|REMOVE|DROP|LOAD|CALL|FOREACH)\b/i.test(query)) throw new Error("read_cypher is read-only");
+    const rows = q(query, { pid: state.pid, today: state.today });
+    const simple = (v) => (v && typeof v === "object" && v.properties ? { labels: v.labels, ...v.properties } : Array.isArray(v) ? v.map(simple) : v);
+    return { rows: rows.slice(0, 40).map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, simple(v)]))), truncated: rows.length > 40 };
+  }
+  const pid = personId(args.person);
+  const list = assessAll(pid);
+  if (name === "match_opportunities") return { person: pid, today: state.today, programmes: list.map(brief) };
+  if (name === "explain_opportunity") {
+    const a = list.find((x) => x.id === oppId(args.opportunity));
+    return { ...brief(a), url: a.url, summary: a.summary, benefits: a.benefits,
+      checks: a.checks.filter((c) => !c.doc).map((c) => ({ result: { ok: "pass", gap: "to do", block: "BLOCKER" }[c.k], detail: c.t, note: c.s })),
+      documents_ready: a.checks.filter((c) => c.doc).map((c) => c.t.replace(": ready", "")),
+      to_do: a.blocked ? [] : a.todo.map((t) => t.t + (t.s ? ` (${t.s})` : "")),
+      essays_to_reuse: (a.prompts || []).filter((p) => p.have.filter(Boolean).length).map((p) => `${p.title} ← ${p.have.filter(Boolean)[0]}`) };
+  }
+  if (name === "best_next_actions") {
+    const counts = new Map();
+    for (const a of list) if (!a.blocked && a.window !== "closed") for (const t of a.todo) {
+      const k = t.t.replace(/ \(×\d\)/, ""); if (!counts.has(k)) counts.set(k, []); counts.get(k).push(a.name);
+    }
+    return [...counts.entries()].sort((x, y) => y[1].length - x[1].length).slice(0, 10).map(([item, by]) => ({ item, moves_forward: by.length, programmes: by }));
+  }
+  if (name === "essay_reuse_plan") {
+    const ok = new Set(list.filter((a) => !a.blocked).map((a) => a.name));
+    return q(QUERIES.essays, { pid, today: state.today }).map((r) => ({ topic: r.topic, asked_by: r.asked_by.filter((n) => ok.has(n)), already_written: r.you_have })).filter((r) => r.asked_by.length);
+  }
+  if (name === "deadline_timeline") {
+    const ok = new Set(list.filter((a) => !a.blocked).map((a) => a.id));
+    return q(QUERIES.due, { today: state.today }).filter((r) => ok.has(r.id)).map((r) => ({ date: r.date, programme: r.programme, what: r.what }));
+  }
+  if (name === "simulate_what_if") return simulate(pid, args);
+  throw new Error(`Unknown tool ${name}`);
+}

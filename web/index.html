@@ -178,7 +178,11 @@
   </div>
 
   <div class="ask">
-    <h3>Ask a question</h3>
+    <div class="ask-head">
+      <h3>Ask a question</h3>
+      <button class="ghost small ai-only" id="chat-new">New conversation</button>
+    </div>
+    <div id="chat-log" class="chat-log ai-only" aria-live="polite"></div>
     <form id="ask-form" class="ask-box">
       <input id="ask-input" placeholder="Try: what should I do first? · which essay can I reuse? · scholarships for robotics" autocomplete="off">
       <button class="primary">Ask</button>
@@ -191,7 +195,7 @@
       <button class="chip" data-q="whatif-hours">What if I work one more year?</button>
       <button class="chip" data-q="conflicts">Which ones can't I hold together?</button>
     </div>
-    <div id="answer" class="answer" hidden>
+    <div id="answer" class="answer no-ai" hidden>
       <div id="answer-body"></div>
       <details id="answer-q">
         <summary>For the curious: the graph query (Cypher) behind this answer</summary>
@@ -200,7 +204,8 @@
         <div id="result"></div>
       </details>
     </div>
-    <p class="fine">Answers come straight from the graph, not from an AI model, so they don't make things up. To ask in full sentences, connect the same graph to an AI assistant through MCP (see the project README).</p>
+    <p class="fine no-ai">Answers come straight from the graph, not from an AI model, so they don't make things up. To ask in full sentences, connect the same graph to an AI assistant through MCP (see the project README).</p>
+    <p class="fine ai-only">The assistant (an open model on Groq) can only answer by running queries on the graph in your browser. Open "Checked the graph" under any answer to see exactly what it looked up. It can still make mistakes, so confirm on the official page before you apply.</p>
   </div>
 </section>
 

@@ -111,6 +111,15 @@ Hard blockers are citizenship, field, degree level, degree class and degree
 age, because you can't fix them before a deadline. Everything else, such as
 documents, essays, languages, work hours and referees, is a to-do item with a count.
 
+## AI chat on the website
+
+Optional. Visitors ask in their own words and can follow up. The model (an open
+model on Groq) can only answer by calling graph tools such as `explain_opportunity`
+or `simulate_what_if`, which run as Cypher **on Relate in the visitor's browser**;
+the results go back to the model, and every answer shows what it looked up.
+A 100-line Cloudflare Worker (`worker/worker.js`) keeps the API key secret and fixes
+the model, prompt and tools. Setup: [docs/chat-setup.md](docs/chat-setup.md).
+
 ## Use it from an AI agent (MCP)
 
 `oppgraph-mcp` is a stdio MCP server with these tools: `list_people`,
