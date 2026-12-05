@@ -63,6 +63,7 @@
   conditions:
     - You must be unable to afford UK study without the scholarship.
     - You must not have studied or worked a year or more in a high-income country.
+    - You must live permanently in an eligible Commonwealth country. There is no age limit.
   languages: [{language: English, level: B2}]
   docs:
     - {type: Passport or national ID}
@@ -76,7 +77,7 @@
   milestones:
     - {date: 2026-12-08, label: "CSC application closes (16:00 GMT, 17:00 Lagos)"}
   exclusive_with: [chevening]
-  url: https://cscuk.fcdo.gov.uk/scholarships/commonwealth-shared-scholarships/
+  url: https://cscuk.fcdo.gov.uk/scholarships/commonwealth-shared-scholarships
   summary: >-
     Fully funded one-year UK master's on development-related courses at
     participating universities, for talented candidates who could not
@@ -146,7 +147,7 @@
     - {title: Motivation letter (250 words), words: 250, themes: [Technical motivation, Course choice]}
   milestones:
     - {date: 2027-01-15, label: Erasmus Mundus scholarship deadline}
-  url: https://www.afterschoolafrica.com/123057/eu4m-erasmus-mundus-joint-master-in-mechatronic-engineering/
+  url: https://emjmdeu4m.em.uniovi.es/emjm_eu4m_3.html
   summary: >-
     Two-year joint master's in mechatronic engineering across Oviedo,
     Karlsruhe, Besancon and Skovde, covering robotics, sensors and control.
@@ -223,7 +224,10 @@
   open_to: Any country
   fields: [STEM]
   min_degree: {level: Bachelor}
+  max_years_since_degree: 1
   references: 0
+  conditions:
+    - "Final-year students can apply too; graduates within 12 months of finishing. Minimum age 20."
   language_any_of: {level: B2, languages: [English, French]}
   docs:
     - {type: CV}
@@ -234,12 +238,12 @@
   prompts:
     - {title: Why this sector and what you bring, words: 500, themes: [Technical motivation, Development impact]}
   milestones:
-    - {date: 2026-12-31, label: Application deadline}
-  url: https://careers.unesco.org/
+    - {date: 2026-12-31, label: "Application deadline (midnight)"}
+  url: https://careers.unesco.org/job/Multiple-INTERNSHIP-Sciences/1348537457/
   summary: >-
     Internship with UNESCO's Natural Sciences sector at headquarters or a field
     office, supporting science policy, water, ecology and engineering work.
-  benefits: See the vacancy notice for the current stipend and conditions.
+  benefits: Unpaid (no stipend). 1 to 6 months, with leave and limited workplace insurance.
 
 - id: ptdf_overseas
   name: PTDF Overseas Postgraduate Scholarship (MSc) 2027
@@ -272,3 +276,133 @@
     Nigerian government scholarship for MSc study abroad in oil and gas,
     energy, renewable energy, engineering and management courses.
   benefits: Tuition, living allowance and flights for the sponsored course.
+
+- id: turkiye_burslari
+  name: Türkiye Scholarships (Türkiye Bursları) 2027
+  kind: Scholarship
+  funder: Government of Türkiye (YTB)
+  study_in: TR
+  level: Master
+  open_to: Any country
+  fields: [Any field]
+  min_degree: {level: Bachelor}
+  references: 0
+  conditions:
+    - "Graduate applicants need at least 75% in their previous degree."
+    - Master's applicants must be under 30.
+    - Not for Turkish citizens or people already studying at that level in Türkiye.
+  docs:
+    - {type: Passport or national ID}
+    - {type: Passport photo, note: taken within the last year}
+    - {type: Degree certificate, note: or temporary graduation certificate}
+    - {type: Transcript}
+  opens: 2027-01-10
+  milestones:
+    - {date: 2027-01-10, label: "Applications open (usual calendar: 10 Jan to 20 Feb)"}
+    - {date: 2027-02-20, label: Applications close (expected; confirm on turkiyeburslari.gov.tr)}
+  url: https://turkiyeburslari.gov.tr/scholarshipsprograms
+  summary: >-
+    Turkish government scholarship for bachelor's, master's and PhD study at
+    Turkish universities, with a one-year Turkish language course included.
+  benefits: Tuition, monthly stipend, accommodation, health insurance, Turkish course, one return flight.
+
+- id: gks_graduate
+  name: Global Korea Scholarship (GKS) Graduate 2027
+  kind: Scholarship
+  funder: Government of the Republic of Korea (NIIED)
+  study_in: KR
+  level: Master
+  open_to: GKS embassy-track countries
+  fields: [Any field]
+  min_degree: {level: Bachelor}
+  references: 1
+  conditions:
+    - "Must be under 40 (the 2026 round required birth after 1 Sep 1986)."
+    - "Grades: 80% or above, top 20% of class, or CGPA of at least 2.64/4.0 (3.23/5.0)."
+    - Embassy track (apply through the Korean Embassy in your country).
+  languages: [{language: English, level: B2}]
+  docs:
+    - {type: Personal statement}
+    - {type: Study plan}
+    - {type: Reference letter, note: one letter, signed and sealed}
+    - {type: Medical certificate, note: GKS medical assessment form}
+    - {type: Degree certificate}
+    - {type: Transcript}
+    - {type: Passport or national ID}
+  prompts:
+    - {title: GKS personal statement, words: 800, themes: [Personal background, Why this country, Career plan]}
+    - {title: GKS study plan, words: 800, themes: [Course choice, Technical motivation, Career plan]}
+  opens: 2027-02-12
+  milestones:
+    - {date: 2027-02-12, label: "Embassy track expected to open (2026 round: 12 Feb)"}
+    - {date: 2027-02-25, label: "Embassy track expected to close (2026 round: 25 Feb, 6pm KST)"}
+  url: https://www.studyinkorea.go.kr/
+  summary: >-
+    Korean government scholarship for master's and PhD study in Korea, with a
+    year of Korean language training first. Nigeria had 7 embassy-track places in 2026.
+  benefits: Flights, tuition, a monthly allowance, Korean language course and settlement support.
+
+- id: mext_research
+  name: Japanese Government (MEXT) Research Student Scholarship 2028
+  kind: Scholarship
+  funder: Government of Japan (MEXT), via the Embassy of Japan
+  study_in: JP
+  level: Master
+  open_to: Any country
+  fields: [Any field]
+  min_degree: {level: Bachelor}
+  references: 1
+  conditions:
+    - "Age limit (2027 round: born on or after 2 April 1992)."
+    - Your chosen courses must match your research plan.
+    - In Nigeria, hard copies go to the Embassy in Abuja (no email or online submission).
+  languages: [{language: English, level: B2}]
+  docs:
+    - {type: Research plan}
+    - {type: Transcript, note: original}
+    - {type: Degree certificate, note: attested photocopy is accepted}
+    - {type: Medical certificate, note: embassy form}
+    - {type: Reference letter}
+    - {type: Passport or national ID}
+  prompts:
+    - {title: Field of study and research plan, words: 1000, themes: [Technical motivation, Course choice, Career plan]}
+  opens: 2027-04-15
+  milestones:
+    - {date: 2027-04-15, label: "Expected call (the 2027 round was announced in spring 2026)"}
+    - {date: 2027-06-07, label: "Expected embassy deadline (2027 round closed 8 Jun 2026)"}
+  url: https://www.ng.emb-japan.go.jp/itpr_en/edu.html
+  summary: >-
+    Japanese government scholarship for graduates to research, then usually
+    take a master's or PhD, at a Japanese university. Selection starts at the embassy.
+  benefits: Tuition, monthly stipend and return airfare.
+
+- id: daad_helmut_schmidt
+  name: DAAD Helmut-Schmidt-Programme 2027/28 (Public Policy)
+  kind: Scholarship
+  funder: DAAD (German Academic Exchange Service)
+  study_in: DE
+  level: Master
+  open_to: DAC developing countries (EPOS)
+  fields: [Social Sciences, Law]
+  min_degree: {level: Bachelor, class: Second Class Upper (2:1)}
+  references: 0
+  conditions:
+    - Needs 60 ECTS in social sciences, economics or law and 10 ECTS of empirical research methods.
+    - Only for applicants from selected developing and emerging countries (check the DAAD database).
+  languages: [{language: English, level: B2}]
+  docs:
+    - {type: Transcript}
+    - {type: Motivation letter}
+    - {type: Proof of work experience, note: "original, signed, on letterhead; each job at least 4 months"}
+    - {type: English language certificate, note: "or a letter that English was your degree's language"}
+  prompts:
+    - {title: Motivation letter (public policy), words: 1000, themes: [Development impact, Course choice, Career plan]}
+  opens: 2026-06-01
+  milestones:
+    - {date: 2026-07-31, label: Applications closed (portal open 1 Jun to 31 Jul 2026)}
+  next_cycle: "Next round expected to open in June 2027 for 2028/29."
+  url: https://www.uni-passau.de/en/ma-govern/daad-scholarship/application/
+  summary: >-
+    DAAD master's scholarships in public policy and good governance at
+    partner German universities, for future leaders from developing countries.
+  benefits: Monthly stipend, travel allowance, insurance and German language course.

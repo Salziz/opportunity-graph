@@ -9,6 +9,9 @@ countries:
   - {code: EG, name: Egypt}
   - {code: IN, name: India}
   - {code: GB, name: United Kingdom}
+  - {code: TR, name: Türkiye}
+  - {code: KR, name: South Korea}
+  - {code: JP, name: Japan}
   - {code: DE, name: Germany}
   - {code: SE, name: Sweden}
   - {code: HU, name: Hungary}
@@ -29,15 +32,17 @@ country_lists:
   - name: Chevening-eligible countries
     members: [NG, GH, KE, ZA, EG, IN, ET, UG, TZ, RW, SN, CM]
   - name: Commonwealth Shared Scholarship countries
-    members: [NG, GH, KE, ZA, IN, UG]
+    members: [NG, GH, KE, ZA, IN, UG, TZ, RW]
   - name: SI Global Professionals countries (34)
     members: [NG, KE, ZA, EG, ET, UG, TZ, RW, SN]
   - name: DAC developing countries (EPOS)
     members: [NG, GH, KE, ZA, EG, IN, ET, UG, TZ, RW, SN, CM]
   - name: Stipendium Hungaricum sending partners
     members: [NG, GH, KE, ZA, EG, IN]
+  - name: GKS embassy-track countries
+    members: [NG, GH, KE, ZA, EG, IN, ET, UG, TZ, RW, SN]
   - name: Any country
-    members: [NG, GH, KE, ZA, EG, IN, GB, DE, SE, HU, ES, FR, ET, UG, TZ, RW, SN, CM, XX]
+    members: [NG, GH, KE, ZA, EG, IN, GB, DE, SE, HU, ES, FR, ET, UG, TZ, RW, SN, CM, TR, KR, JP, XX]
   - name: Nigeria only
     members: [NG]
 
@@ -111,6 +116,9 @@ doc_types:
   - Certificate of indigeneship
   - WAEC/NECO result
   - Proof of health insurance
+  - Study plan
+  - Research plan
+  - Passport photo
 
 themes:
   - Leadership

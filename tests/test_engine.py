@@ -55,7 +55,7 @@ def test_windows(g):
 
 def test_next_actions_ranked(g):
     top = g.unlocks("amina")[0]
-    assert top["count"] == 4
+    assert top["count"] == 6
 
 
 def test_fulltext_search(g):
