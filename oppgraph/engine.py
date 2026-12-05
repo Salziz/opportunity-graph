@@ -315,6 +315,9 @@ class OpportunityGraph:
 
     # ------------------------------------------------------------ public API
     def assess(self, pid: str) -> list[Assessment]:
+        if not self.q("MATCH (p:Person {id: $pid}) RETURN p.id AS id", pid=pid):
+            known = ", ".join(p["id"] for p in self.people())
+            raise LookupError(f"No applicant '{pid}' in the graph. Known applicants: {known}")
         meta = self.q(
             "MATCH (o:Opportunity) OPTIONAL MATCH (o)-[:EXCLUSIVE_WITH]-(x:Opportunity) "
             "RETURN o.id AS id, o.name AS name, o.kind AS kind, o.url AS url, o.deadline AS deadline, "
@@ -349,7 +352,8 @@ class OpportunityGraph:
         for a in self.assess(pid):
             if a.id == oid:
                 return a
-        raise KeyError(oid)
+        known = ", ".join(o["id"] for o in self.opportunities())
+        raise LookupError(f"No programme '{oid}'. Known programme ids: {known}")
 
     def unlocks(self, pid: str) -> list[dict]:
         """Which single action helps the most applications you are not blocked from?"""

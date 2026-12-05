@@ -182,11 +182,18 @@ def main(argv=None):
         return cmd_build(args)
     if not (Path(args.store) / "manifest.json").exists():
         sys.exit(f"No Relate store at {args.store}. Run `oppgraph build` first.")
-    if args.cmd == "whatif":
-        return cmd_whatif(args, None)
-    g = OpportunityGraph(args.store, today=_today(args.today))
+    try:
+        if args.cmd == "whatif":
+            return cmd_whatif(args, None)
+        g = OpportunityGraph(args.store, today=_today(args.today))
+    except LookupError as e:
+        sys.exit(str(e))
+    except Exception as e:  # e.g. a store copied without its WAL files
+        sys.exit(f"Could not open the Relate store at {args.store}: {e}\nRebuild it with `oppgraph build`.")
     try:
         globals()[f"cmd_{args.cmd}"](args, g)
+    except LookupError as e:
+        sys.exit(str(e))
     finally:
         g.close()
 

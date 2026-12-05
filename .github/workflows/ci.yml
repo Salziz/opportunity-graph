@@ -8,5 +8,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -e ".[dev]"
-      - run: oppgraph build && pytest -q
+      # First use the committed store exactly as a judge would after cloning
+      - run: oppgraph --today 2026-12-05 match
+      - run: pytest -q
+      # Then check the store can be rebuilt from data/
+      - run: oppgraph build
       - run: oppgraph --today 2026-12-05 match

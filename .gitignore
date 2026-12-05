@@ -8,4 +8,3 @@ dist/
 # your own profile stays private
 data/profiles/me.yaml
 data/profiles/*.private.yaml
-store/wal/.relate.lock
