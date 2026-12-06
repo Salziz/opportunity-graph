@@ -736,7 +736,17 @@ function simulate(pid, ch) {
 
 function runTool(name, args) {
   if (name === "list_people") return q("MATCH (p:Person) WHERE p.id <> '__whatif' RETURN p.id AS id, p.name AS name");
-  if (name === "search_opportunities") return q(QUERIES.search, { text: String(args.text || "") }).map((r) => ({ id: r.id, name: r.programme, summary: r.summary }));
+  if (name === "search_opportunities") {
+    const text = String(args.text || "");
+    let rows = [];
+    try { rows = q(QUERIES.search, { text }).map((r) => ({ id: r.id, name: r.programme, summary: r.summary })); } catch {}
+    // Also match on country and funder, with crude stemming ("Swedish" ~ "Sweden", "Korean" ~ "Korea").
+    const stems = text.toLowerCase().split(/[^a-zà-ÿıİ]+/).filter((w) => w.length > 3 && !/^(scholar|program|intern|apply|study|master|degree|fund|grant|which|what|that|this|with|there)/.test(w)).map((w) => w.slice(0, Math.max(4, w.length - 3)));
+    const more = q(`MATCH (o:Opportunity) OPTIONAL MATCH (o)-[:STUDY_IN]->(c:Country) OPTIONAL MATCH (o)-[:FUNDED_BY]->(f)
+                    RETURN o.id AS id, o.name AS name, o.summary AS summary, toLower(o.name + ' ' + o.summary + ' ' + coalesce(c.name, '') + ' ' + coalesce(f.name, '')) AS hay`)
+      .filter((r) => stems.some((s) => r.hay.includes(s)) && !rows.some((x) => x.id === r.id)).map(({ id, name, summary }) => ({ id, name, summary }));
+    return [...rows, ...more].slice(0, 8);
+  }
   if (name === "read_cypher") {
     const query = String(args.query || "");
     if (/\b(CREATE|MERGE|DELETE|DETACH|SET|REMOVE|DROP|LOAD|CALL|FOREACH)\b/i.test(query)) throw new Error("read_cypher is read-only");
@@ -773,3 +783,4 @@ function runTool(name, args) {
   if (name === "simulate_what_if") return simulate(pid, args);
   throw new Error(`Unknown tool ${name}`);
 }
+window.opportunityGraphTool = runTool; // handy for testing from the console
