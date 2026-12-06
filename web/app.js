@@ -644,7 +644,7 @@ async function chatSend(text) {
   if (chat.busy) return;
   const who = state.pid === ME ? "the visitor ('me')" : `example applicant '${state.pid}'`;
   const sel = state.list.find((x) => x.id === state.selected);
-  chat.messages.push({ role: "user", content: `[Context: applicant on screen: ${state.pid === ME ? "'me' (the visitor)" : `'${state.pid}' (an example)`}; programme open on screen (only if the user says "this one"): ${sel ? sel.id : "none"}; today ${state.today}. Tips: "what should I do first" → best_next_actions (across all programmes); when explaining a programme, say if its round is open, upcoming or closed and give its full to-do list] ${text}` });
+  chat.messages.push({ role: "user", content: `[Context: applicant on screen: ${state.pid === ME ? "'me' (the visitor)" : `'${state.pid}' (an example)`}; programme open on screen: ${sel ? sel.id : "none"} (use it only if the conversation hasn't named a programme; "that one" usually means the last programme discussed); today ${state.today}. Tips: "what should I do first" → best_next_actions (across all programmes); when explaining a programme, say if its round is open, upcoming or closed and give its full to-do list] ${text}` });
   chat.busy = true; renderChat();
   try {
     for (let round = 0; round < 6; round++) {
