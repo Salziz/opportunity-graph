@@ -31,3 +31,17 @@ test("never exposes the key in errors", async () => {
   assert.equal(res.status, 429);
   assert.ok(!(await res.text()).includes("test-key"));
 });
+
+test("falls back to the smaller model when the daily quota is used up, and hides Groq's message", async () => {
+  const seen = [];
+  const fake = async (url, init) => { const b = JSON.parse(init.body); seen.push(b.model);
+    if (b.model === "openai/gpt-oss-120b") return new Response(JSON.stringify({ error: { message: "Rate limit reached for model in organization org_secret on tokens per day (TPD)" } }), { status: 429 });
+    return new Response(JSON.stringify({ choices: [{ message: { content: "small model ok" } }] })); };
+  const res = await worker.fetch(post({ messages: [{ role: "user", content: "hi" }] }), env, {}, fake);
+  assert.deepEqual(seen, ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]);
+  assert.equal((await res.json()).message.content, "small model ok");
+  const busy = async () => new Response(JSON.stringify({ error: { message: "org_secret per minute, try again in 2.5s" } }), { status: 429 });
+  const r2 = await worker.fetch(post({ messages: [{ role: "user", content: "hi" }] }), env, {}, busy);
+  const body = await r2.text();
+  assert.ok(!body.includes("org_secret") && body.includes("2.5s"));
+});

@@ -105,14 +105,28 @@ export default {
     if (!Array.isArray(body.messages) || !body.messages.length) return json({ error: "messages required" }, 400, headers);
     const messages = clean(body.messages.slice(-MAX_MESSAGES));
 
-    const upstream = await fetchImpl(env.UPSTREAM || UPSTREAM, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${env.GROQ_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: env.MODEL || "openai/gpt-oss-120b", messages: [{ role: "system", content: SYSTEM }, ...messages],
-        tools: TOOLS, tool_choice: "auto", temperature: 0.2, max_completion_tokens: 1500 }),
-    });
-    const data = await upstream.json().catch(() => ({}));
-    if (!upstream.ok) return json({ error: data?.error?.message || `model error ${upstream.status}` }, upstream.status === 429 ? 429 : 502, headers);
+    // Try the main model; if its free daily quota is used up, fall back to the smaller one.
+    const models = [env.MODEL || "openai/gpt-oss-120b", env.FALLBACK_MODEL || "openai/gpt-oss-20b"];
+    let upstream, data;
+    for (const model of models) {
+      upstream = await fetchImpl(env.UPSTREAM || UPSTREAM, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${env.GROQ_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ model, messages: [{ role: "system", content: SYSTEM }, ...messages],
+          tools: TOOLS, tool_choice: "auto", temperature: 0.2, max_completion_tokens: 1500 }),
+      });
+      data = await upstream.json().catch(() => ({}));
+      const msg = String(data?.error?.message || "");
+      const dailyOut = upstream.status === 429 && /per day|TPD|RPD/i.test(msg);
+      if (!(dailyOut || upstream.status === 404 || upstream.status >= 500)) break;
+    }
+    if (!upstream.ok) {
+      const m = String(data?.error?.message || "");
+      const wait = (m.match(/try again in ([\d.]+m?[\d.]*s)/) || [])[1];
+      // Never pass Groq's raw message through: it names the account's organisation.
+      const error = upstream.status === 429 ? `The free AI service is busy.${wait ? ` Please try again in ${wait}.` : ""}` : `model error ${upstream.status}`;
+      return json({ error }, upstream.status === 429 ? 429 : 502, headers);
+    }
     const msg = data.choices?.[0]?.message || {};
     return json({ message: { role: "assistant", content: msg.content || "", tool_calls: msg.tool_calls || undefined } }, 200, headers);
   },

@@ -38,7 +38,8 @@ Commit and push; GitHub Pages redeploys in about a minute.
 
 - The worker only answers requests from `https://salziz.github.io` and localhost.
   To use another site, add a variable `ALLOWED_ORIGINS` (comma-separated).
-- It fixes the model (`openai/gpt-oss-120b`), the system prompt and the tool list,
+- It fixes the model (`openai/gpt-oss-120b`, falling back to `openai/gpt-oss-20b` when the
+  bigger model's free daily quota runs out), the system prompt and the tool list,
   and limits each visitor to 40 questions per 10 minutes, so it can't be used as a
   general free chatbot. Groq's free tier has its own daily limits.
 - Add `?ai=off` to the website address to hide the chat and use only the buttons.
