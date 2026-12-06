@@ -644,7 +644,7 @@ async function chatSend(text) {
   if (chat.busy) return;
   const who = state.pid === ME ? "the visitor ('me')" : `example applicant '${state.pid}'`;
   const sel = state.list.find((x) => x.id === state.selected);
-  chat.messages.push({ role: "user", content: `[Context: applicant on screen is ${who}; programme open on screen: ${sel ? sel.id : "none"}; today is ${state.today}] ${text}` });
+  chat.messages.push({ role: "user", content: `[Context: applicant on screen is ${who}; programme open on screen: ${sel ? sel.id : "none"}; today is ${state.today}. Tool tips: for "what should I do first" call best_next_actions; when explaining a programme, say whether its round is open, upcoming or closed, and give the whole to-do list, not just one item] ${text}` });
   chat.busy = true; renderChat();
   try {
     for (let round = 0; round < 6; round++) {
