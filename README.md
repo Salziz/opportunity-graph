@@ -21,7 +21,13 @@ It works three ways, all on the same Relate graph:
 | MCP server | 10 domain tools for Claude Desktop, Claude Code or any MCP host |
 | Website (`web/`), [live here](https://salziz.github.io/opportunity-graph/) | Relate compiled to WebAssembly, no server. Made for non-technical users: a plain-English form, yes/no verdicts with reasons, a to-do list, one-click questions and an interactive "why" graph. The Cypher behind every answer is one click away |
 
-![Why the DAAD EPOS verdict: the path from the applicant's degree to the accepted field, and the documents still missing](docs/browser-why.png)
+**Try it:** <https://salziz.github.io/opportunity-graph/> (no sign-up; your details stay in your browser).
+
+![The website's welcome page](docs/website-welcome.png)
+
+![Why the DAAD EPOS verdict: the checklist, the to-do list, and the graph path from the applicant's degree to the accepted field](docs/browser-why.png)
+
+![The AI chat answering a follow-up question from graph lookups](docs/ai-chat.jpg)
 
 ## Quick start (about 2 minutes)
 
