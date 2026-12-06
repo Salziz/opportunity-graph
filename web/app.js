@@ -644,13 +644,11 @@ async function chatSend(text) {
   if (chat.busy) return;
   const who = state.pid === ME ? "the visitor ('me')" : `example applicant '${state.pid}'`;
   const sel = state.list.find((x) => x.id === state.selected);
-  chat.messages.push({ role: "user", content: `[Context: applicant on screen is ${who}; programme open on screen: ${sel ? sel.id : "none"}; today is ${state.today}. Tool tips: for "what should I do first" call best_next_actions; when explaining a programme, say whether its round is open, upcoming or closed, and give the whole to-do list, not just one item] ${text}` });
+  chat.messages.push({ role: "user", content: `[Context: applicant on screen: ${state.pid === ME ? "'me' (the visitor)" : `'${state.pid}' (an example)`}; programme open on screen (only if the user says "this one"): ${sel ? sel.id : "none"}; today ${state.today}. Tips: "what should I do first" → best_next_actions (across all programmes); when explaining a programme, say if its round is open, upcoming or closed and give its full to-do list] ${text}` });
   chat.busy = true; renderChat();
   try {
     for (let round = 0; round < 6; round++) {
-      const res = await fetch(CHAT_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: chat.messages }) });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || `The assistant is unavailable (${res.status}).`);
+      const data = await askModel(compactHistory(chat.messages));
       const m = data.message;
       if (m.tool_calls && m.tool_calls.length) {
         chat.messages.push({ role: "assistant", content: m.content || "", tool_calls: m.tool_calls });
@@ -658,7 +656,7 @@ async function chatSend(text) {
           chat.busy = `Checking the graph: ${c.function.name.replace(/_/g, " ")}…`; renderChat();
           let result;
           try { result = runTool(c.function.name, JSON.parse(c.function.arguments || "{}")); } catch (e) { result = { error: String(e.message || e) }; }
-          chat.messages.push({ role: "tool", tool_call_id: c.id, content: JSON.stringify(result).slice(0, 15000) });
+          chat.messages.push({ role: "tool", tool_call_id: c.id, content: JSON.stringify(result).slice(0, 6000) });
         }
         continue;
       }
@@ -669,6 +667,30 @@ async function chatSend(text) {
     chat.messages.push({ role: "assistant", content: `Sorry, ${e.message} You can still use the buttons above; they don't need the assistant.` });
   }
   chat.busy = false; chatSave(); renderChat();
+}
+
+// Earlier turns are sent as question + final answer only (their tool calls and
+// results are dropped), which keeps follow-ups cheap while the answers carry the memory.
+function compactHistory(msgs) {
+  const last = msgs.map((m) => m.role).lastIndexOf("user");
+  return msgs.map((m, i) => ({ m, i }))
+    .filter(({ m, i }) => i >= last || m.role === "user" || (m.role === "assistant" && !m.tool_calls))
+    .map(({ m, i }) => (i < last && m.role === "user" ? { role: "user", content: m.content.replace(/^\[Context:[^\]]*\]\s*/, "") } : m));
+}
+
+async function askModel(messages) {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const res = await fetch(CHAT_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages }) });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) return data;
+    if (res.status === 429 && attempt < 3) {
+      const wait = Math.min(20, Number((String(data.error || "").match(/try again in ([\d.]+)s/) || [])[1] || 4) + 1);
+      chat.busy = `The free AI service is busy, retrying in ${Math.ceil(wait)} s…`; renderChat();
+      await new Promise((r) => setTimeout(r, wait * 1000));
+      continue;
+    }
+    throw new Error(res.status === 429 ? "the free AI service is busy right now. Please try again in a minute." : "the assistant is unavailable right now.");
+  }
 }
 
 // ---- tools: each one is Cypher over the in-browser Relate graph
@@ -689,7 +711,7 @@ function oppId(o) {
 const brief = (a) => ({ id: a.id, name: a.name, verdict: a.blocked ? "not eligible" : a.todo.length ? "eligible, with to-dos" : "eligible and ready",
   to_do_count: a.blocked ? undefined : a.todo.length, blockers: a.blocked ? a.checks.filter((c) => c.k === "block").map((c) => c.t) : undefined,
   window: a.window, deadline: a.deadline, opens: a.window === "upcoming" ? a.opens : undefined, days_left: a.window === "closed" ? undefined : a.days,
-  next_cycle: a.window === "closed" ? a.next_cycle : undefined, country: a.country, kind: a.kind });
+  next_cycle: a.window === "closed" ? a.next_cycle : undefined, country: a.country });
 
 function simulate(pid, ch) {
   const hypo = structuredClone(readProfile(pid)); hypo.id = "__whatif";
@@ -738,7 +760,7 @@ function runTool(name, args) {
     for (const a of list) if (!a.blocked && a.window !== "closed") for (const t of a.todo) {
       const k = t.t.replace(/ \(×\d\)/, ""); if (!counts.has(k)) counts.set(k, []); counts.get(k).push(a.name);
     }
-    return [...counts.entries()].sort((x, y) => y[1].length - x[1].length).slice(0, 10).map(([item, by]) => ({ item, moves_forward: by.length, programmes: by }));
+    return [...counts.entries()].sort((x, y) => y[1].length - x[1].length).slice(0, 8).map(([item, by]) => ({ item, moves_forward: by.length, programmes: by.map((n) => n.replace(/ 20\d\d.*$/, "")) }));
   }
   if (name === "essay_reuse_plan") {
     const ok = new Set(list.filter((a) => !a.blocked).map((a) => a.name));
